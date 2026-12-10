@@ -25,7 +25,7 @@ Always strictly follow them when creating or editing one.
   | `argument-hint` | Only when the user passes the skill an argument: the argument in square brackets, quoted, such as `"[idea]"`. |
   | `disable-model-invocation` | Only `true`, where [Announcement](#announcement) asks for it. |
 
-- Whenever a `compatibility` field changes, update the requirement table in [`install.sh`](../../../install.sh) so that each row names exactly the plugins whose skills need it.
+- Whenever a `compatibility` field changes, update the requirement tables in [`install.sh`](../../../install.sh) and [`install.ps1`](../../../install.ps1) so that each row names exactly the plugins whose skills need it.
 
 ## Description
 
