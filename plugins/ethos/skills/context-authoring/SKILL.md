@@ -2,7 +2,7 @@
 name: context-authoring
 description: Creates and edits `docs/context/`, the record of why the code is the way it is, and keeps it current.
 license: MIT
-compatibility: Requires a POSIX shell, and uuidgen or /proc/sys/kernel/random/uuid.
+compatibility: Requires a POSIX shell, and uuidgen, /proc/sys/kernel/random/uuid or powershell.exe.
 metadata:
   author: Lennart Möller
   inspired-by: Keep the Why by Oliver Zehentleitner
