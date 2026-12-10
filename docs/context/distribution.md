@@ -534,30 +534,30 @@ The reasons of the entry this one replaces for `skills/` inside the plugin and a
 **Status:** active
 **Evidence:** inferred
 **Source:** planning conversation with the maintainer, 2026-11-25; Claude Code 2.1.330 and 2.1.332 and Copilot CLI 1.0.114 probed that day
-**Verification:** corroborated — on 2026-11-25 install.sh, pointed at a local copy of the marketplace, set up single plugins, updated them on a re-run and wrote nothing when every plugin was declined, in throwaway repositories under Bash 3.2; the published one-liner and a Copilot CLI re-run against GitHub are not observed yet
-**Revisit when:** either tool gains a command that writes a repository's plugin settings completely, a consumer cannot pipe a script into bash, or the requirement table is found to differ from the skills' compatibility fields
+**Verification:** corroborated — for install.sh on Bash 3.2 in throwaway repositories on 2026-11-25 and for install.ps1 on Windows PowerShell 5.1 with CLI test doubles on 2026-12-10
+**Revisit when:** either tool gains a command that writes repository plugin settings completely, or a requirement table differs from the skills compatibility fields
 **See:** distribution.md#the-setup-travels-as-three-plugins-from-a-marketplace-in-this-repository — 32e8dc09-dc9f-4edf-a9a5-2617d6f2d368 — as of 2026-11-25
 **See:** distribution.md#a-one-line-installer-sets-the-plugin-up-in-a-repository — 8834f1f7-971a-4579-9d8c-ee2e5ad99c24 — as of 2026-11-25
 **See:** distribution.md#the-installer-carries-its-own-copy-of-the-skills-combined-requirements — 40ac02ff-d60d-445e-b2b6-0d46561bed9c — as of 2026-11-25
+**See:** distribution.md#windows-has-its-own-installer-alongside-bash — f12ee980-16c6-4e57-815e-a0022ec2665d — as of 2026-12-10
 
-`install.sh` at the repository root, run as `curl -fsSL https://raw.githubusercontent.com/lennartmoeller/agentic-plugins/main/install.sh | bash` inside a consuming repository, lets the person pick Claude Code or Copilot CLI, updates every plugin already set up for that tool without a question, and asks yes or no for each other plugin, naming it only.
-It shows one ✓/✗ row per requirement that a plugin set up or chosen needs, each row naming the plugins that need it, and leaves the list out when none does; `empty-house-refactoring`'s Git has no row, because the installer refuses to run outside a Git repository.
-Before it installs or updates for Claude Code, it refreshes its copy of the marketplace.
+Both installers let the person pick Claude Code or Copilot CLI, update every plugin already set up for that tool without a question, and ask yes or no for each remaining plugin, naming it only.
+They show only the requirements of plugins already set up or chosen, and refresh the marketplace before installing or updating for Claude Code.
+Git has no separate requirement row for empty-house-refactoring because the installer already refuses to run outside a Git repository.
 
-**Reason:** the maintainer chose one run that sets up any combination, with a re-run staying the way to update everything already there, which is confirmed.
+**Reason:** The maintainer chose one run that sets up any combination, with a re-run staying the way to update everything already there.
 Naming the plugins without a description, leaving out the Git row and refreshing the marketplace were the agent's proposals, which the maintainer approved with the plan.
-The refresh is there because a repository set up before the split holds a copy of the marketplace that lists `agentic` alone, and Claude Code, when it cannot find a plugin, says the local copy may be out of date; that it would fail without the refresh is inferred from that message.
-The reasons of the entries this one replaces for a one-line installer and for a hand-kept requirement table are unchanged.
+A repository set up before the plugin split holds a copy of the marketplace that lists agentic alone; that installation would fail without the refresh is inferred from Claude Code's message about a stale local copy.
+The reasons for the original one-line entry point and the hand-kept requirement table are unchanged.
 
-**Rejected alternative:** plugin names as arguments to the one-liner, which add arguments and one README line per plugin.
+**Rejected alternative:** Plugin names as arguments to the one-liner, which add arguments and one README line per plugin.
 
-**Rejected alternative:** one plugin per run from a menu, which repeats the question about the tool for every plugin.
+**Rejected alternative:** One plugin per run from a menu, which repeats the question about the tool for every plugin.
 
-**Rejected alternative:** a description of each plugin in the question, a third copy of each description beside `plugin.json` and the README.
+**Rejected alternative:** A description of each plugin in the question, a third copy of each description beside plugin.json and the README.
 
-**Consequence:** the installer no longer lands in any plugin cache.
-A collaborator's fresh clone with committed settings is asked about each plugin, since none is installed for that clone yet.
-`skill-authoring` asks that a changed `compatibility` field updates the rows of the table.
+**Consequence:** The installer does not land in a plugin cache.
+A collaborator's fresh clone with committed Claude Code settings is asked about each plugin, since none is installed for that clone yet.
 
 ## The plugins share one version
 
@@ -600,3 +600,20 @@ The maintainer considered replacing `install.sh` with Microsoft's Agent Package 
 The maintainer chose to keep the installer, which is confirmed, and the facts about APM come from its own documentation, changelog and source.
 
 **Consequence:** APM can already install these plugins from the marketplace as they are, except that it parks a plugin whose `plugin.json` has a field it does not admit, such as the `network` of `ethos`'s manifest.
+
+## Windows has its own installer alongside Bash
+
+**Id:** f12ee980-16c6-4e57-815e-a0022ec2665d
+**Type:** decision
+**Status:** active
+**Evidence:** confirmed
+**Source:** conversation, 2026-12-10
+**Verification:** corroborated — on Windows PowerShell 5.1 in temporary Git repositories with no Unix tools on PATH and test doubles for both agents
+**Revisit when:** a consumer cannot run either installer or the requirement tables diverge
+**See:** distribution.md#the-installer-asks-about-each-plugin-and-updates-the-ones-already-set-up — b42b56b4-9067-4678-8275-2a3fe195180a — as of 2026-12-10
+
+**Reason:** The Windows installer must run without Unix tools, and the Bash entry point stays available for Linux and macOS.
+
+**Rejected alternative:** Replace the Bash installer with PowerShell, which would remove the existing entry point for Linux and macOS users.
+
+**Consequence:** Each entry point remains self-contained, so a change to the plugin requirements must keep both tables in step.

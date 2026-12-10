@@ -39,11 +39,36 @@ The core skills, optimized for everyday work.
 
 ## Installation
 
-To set up or update the plugins, run this inside each repository that should use them:
+To set up or update the plugins, run the installer inside each Git repository that should use them.
+
+On Linux and macOS:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/lennartmoeller/agentic-plugins/main/install.sh | bash
 ```
+
+On Windows, download [install.ps1](https://raw.githubusercontent.com/lennartmoeller/agentic-plugins/main/install.ps1), review it, change to the repository, and run it in Windows PowerShell 5.1:
+
+```powershell
+Set-Location C:\path\to\your\repository
+Unblock-File -LiteralPath "$HOME\Downloads\install.ps1"
+& "$HOME\Downloads\install.ps1"
+```
+
+The Windows installer needs Git but not Bash or `jq`.
+
+### What the installer does
+
+The installer asks for Claude Code or Copilot CLI and for each plugin, then enables the chosen plugins for this repository only in `.claude/settings.json` or `.github/copilot/settings.json`.
+The tools download the plugins from this repository into their own plugin cache in your home directory, never into the repository:
+
+| Tool | When the plugins are downloaded | How they update |
+|---|---|---|
+| Claude Code | During the installer run, through `claude plugin install --scope project` | Automatically, or at once when you run the installer again |
+| Copilot CLI | When you next start `copilot` in the repository and trust the folder | When you run the installer again |
+
+A plugin in the cache is active only in repositories whose settings enable it, so `copilot plugin list` shows it with `"enabled": false`.
+Commit the settings file so everyone working in the repository gets the same plugins.
 
 ## Change it
 
