@@ -1,6 +1,7 @@
 #Requires -Version 5.1
 #Requires -PSEdition Desktop
 
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $repository = 'lennartmoeller/agentic-plugins'
 $marketplace = 'lennartmoeller'
@@ -177,7 +178,7 @@ function Test-Requirements($Selected) {
     )) {
         if (-not ($Selected | Where-Object { $_ -in $requirement.plugins })) { continue }
         $label = $requirement.label
-        if ($requirement.minimum) {
+        if ($requirement.ContainsKey('minimum')) {
             $version = Get-ToolVersion $requirement.tool
             $met = $version -and [version]$version -ge [version]$requirement.minimum
             if ($version) { $label += " ($version)" }
