@@ -56,6 +56,7 @@ Unblock-File -LiteralPath "$HOME\Downloads\install.ps1"
 ```
 
 The Windows installer needs Git but not Bash or `jq`.
+Copilot CLI runs the skills' scripts in PowerShell, which finds `sh` only on `PATH`, so for Copilot CLI the installer offers to add Git's `bin` folder to your user `PATH`.
 
 ### What the installer does
 
