@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh\" SessionStart",
-            "powershell": "sh \"$env:CLAUDE_PLUGIN_ROOT/hooks/rules.sh\" SessionStart; exit $LASTEXITCODE"
+            "powershell": "$sh = @(Get-Command sh.exe -CommandType Application -ErrorAction Ignore)[0]; if (-not $sh) { $sh = Join-Path (git --exec-path | Split-Path | Split-Path | Split-Path) bin\\sh.exe }; & $sh \"$env:CLAUDE_PLUGIN_ROOT/hooks/rules.sh\" SessionStart; exit $LASTEXITCODE"
           }
         ]
       }
@@ -17,7 +17,7 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh\" SubagentStart",
-            "powershell": "sh \"$env:CLAUDE_PLUGIN_ROOT/hooks/rules.sh\" SubagentStart; exit $LASTEXITCODE"
+            "powershell": "$sh = @(Get-Command sh.exe -CommandType Application -ErrorAction Ignore)[0]; if (-not $sh) { $sh = Join-Path (git --exec-path | Split-Path | Split-Path | Split-Path) bin\\sh.exe }; & $sh \"$env:CLAUDE_PLUGIN_ROOT/hooks/rules.sh\" SubagentStart; exit $LASTEXITCODE"
           }
         ]
       }
@@ -29,7 +29,7 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.sh\"",
-            "powershell": "sh \"$env:CLAUDE_PLUGIN_ROOT/hooks/guard.sh\"; exit $LASTEXITCODE"
+            "powershell": "$sh = @(Get-Command sh.exe -CommandType Application -ErrorAction Ignore)[0]; if (-not $sh) { $sh = Join-Path (git --exec-path | Split-Path | Split-Path | Split-Path) bin\\sh.exe }; & $sh \"$env:CLAUDE_PLUGIN_ROOT/hooks/guard.sh\"; exit $LASTEXITCODE"
           }
         ]
       }
