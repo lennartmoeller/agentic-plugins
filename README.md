@@ -55,6 +55,11 @@ Unblock-File -LiteralPath "$HOME\Downloads\install.ps1"
 & "$HOME\Downloads\install.ps1"
 ```
 
+Administrator privileges are not required.
+PowerShell's `RemoteSigned` execution policy may block unsigned scripts downloaded from the Internet.
+`Unblock-File` removes the Internet zone marker without modifying the script or changing the execution policy.
+Only unblock the script after reviewing its contents and verifying its source.
+
 The Windows installer needs Git but not Bash or `jq`.
 Copilot CLI runs the skills' scripts in PowerShell, which finds `sh` only on `PATH`, so for Copilot CLI the installer offers to add Git's `bin` folder to your user `PATH`.
 
