@@ -1,6 +1,7 @@
 #Requires -Version 5.1
 #Requires -PSEdition Desktop
 
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $repository = 'lennartmoeller/agentic-plugins'
 $marketplace = 'lennartmoeller'
@@ -26,7 +27,21 @@ function Select-Option($Question, [string[]]$Options) {
 }
 
 function Find-Tool($Name) {
-    Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    $tool = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($tool -or $Name -eq 'git') { return $tool }
+    # Git for Windows puts only its cmd folder on PATH, while Claude Code runs hooks with the sh from Git's own folders.
+    $git = Find-Tool git
+    if (-not $git) { return }
+    $ErrorActionPreference = 'Continue'
+    $execPath = & $git --exec-path 2>$null
+    if ($LASTEXITCODE -ne 0) { return }
+    $gitRoot = Split-Path (Split-Path (Split-Path $execPath))
+    foreach ($candidate in $Name) {
+        foreach ($folder in 'bin', 'usr\bin') {
+            $path = Join-Path $gitRoot (Join-Path $folder ([IO.Path]::ChangeExtension($candidate, 'exe')))
+            if (Test-Path -LiteralPath $path) { return Get-Command $path -CommandType Application }
+        }
+    }
 }
 
 function Get-ToolVersion($Name) {
@@ -173,11 +188,11 @@ function Test-Requirements($Selected) {
         @{ label = 'a POSIX shell'; plugins = 'ethos', 'list-github-findings'; tool = 'sh' }
         @{ label = 'Git 2.31 or later'; plugins = 'ethos'; tool = 'git'; minimum = '2.31' }
         @{ label = 'GitHub CLI 2.50 or later'; plugins = 'ethos', 'list-github-findings'; tool = 'gh'; minimum = '2.50' }
-        @{ label = 'uuidgen'; plugins = 'ethos'; tool = 'uuidgen' }
+        @{ label = 'uuidgen, /proc/sys/kernel/random/uuid or powershell.exe'; plugins = 'ethos'; tool = 'uuidgen', 'powershell.exe' }
     )) {
         if (-not ($Selected | Where-Object { $_ -in $requirement.plugins })) { continue }
         $label = $requirement.label
-        if ($requirement.minimum) {
+        if ($requirement.ContainsKey('minimum')) {
             $version = Get-ToolVersion $requirement.tool
             $met = $version -and [version]$version -ge [version]$requirement.minimum
             if ($version) { $label += " ($version)" }
@@ -193,6 +208,38 @@ function Test-Requirements($Selected) {
     }
     return ($allMet -or
         (Select-Option 'Some skills will not work until every requirement is met.' @('stop', 'proceed')) -eq 'proceed')
+}
+
+function Add-UserPath($Folder) {
+    # The registry keeps PATH entries such as %USERPROFILE%\... unexpanded, which [Environment]::SetEnvironmentVariable would expand for good.
+    $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+    try {
+        $kind = [Microsoft.Win32.RegistryValueKind]::ExpandString
+        if ($key.GetValueNames() -contains 'Path') { $kind = $key.GetValueKind('Path') }
+        $entries = @(([string]$key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')) -split ';' | Where-Object { $_ })
+        $key.SetValue('Path', (($entries + $Folder) -join ';'), $kind)
+    } finally {
+        $key.Close()
+    }
+    # Programs started later read the new PATH only after Windows announces the change.
+    Add-Type -Namespace AgenticPlugins -Name Native -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, UIntPtr wParam, string lParam, uint flags, uint timeout, out UIntPtr result);'
+    $result = [UIntPtr]::Zero
+    $null = [AgenticPlugins.Native]::SendMessageTimeout([IntPtr]0xffff, 0x1a, [UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$result)
+}
+
+# Copilot CLI runs the skills' sh commands in PowerShell, which finds sh only on PATH, and Git for Windows puts only its cmd folder there.
+function Confirm-ShellOnPath($Selected) {
+    if ($agent -ne 'copilot' -or -not ($Selected | Where-Object { $_ -in 'ethos', 'list-github-findings' })) { return }
+    if (Get-Command sh -CommandType Application -ErrorAction SilentlyContinue) { return }
+    $sh = Find-Tool sh
+    if (-not $sh) { return }
+    $folder = Split-Path $sh.Source
+    if ((Select-Option "PowerShell finds no sh, so Copilot CLI cannot run the skills' scripts. Add $folder to your user PATH?" @('yes', 'no')) -eq 'yes') {
+        Add-UserPath $folder
+        Write-Host 'Added. Restart your terminals and editors so they see the new PATH.'
+    } else {
+        Write-Host "Before starting copilot, run: `$env:PATH = '$folder;' + `$env:PATH"
+    }
 }
 
 function Invoke-PluginCommand {
@@ -242,6 +289,7 @@ try {
         return
     }
     if (-not (Test-Requirements $selected)) { return }
+    Confirm-ShellOnPath $selected
 
     $original = $null
     if (Test-Path -LiteralPath $settingsPath) {
