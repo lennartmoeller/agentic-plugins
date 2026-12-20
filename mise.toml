@@ -1,6 +1,6 @@
 [tools]
 actionlint = "1.7.12"
-"aqua:anthropics/claude-code" = "2.1.350"
+"aqua:anthropics/claude-code" = "2.1.351"
 shellcheck = "0.11.0"
 
 [tasks.check]
