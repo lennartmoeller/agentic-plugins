@@ -1,0 +1,2 @@
+# The scripts and the hook instructions run in sh and awk, which read a carriage return as part of the line, so every text file keeps LF, also in a Windows checkout.
+* text=auto eol=lf

@@ -213,7 +213,7 @@ function doadd(f, h,   e) {
   fe[f, ++nfe[f]] = e
   blank(e)
   heading[e] = h
-  if (ENVIRON["NEWID"] !~ re["Id"] || (ENVIRON["NEWID"] in idx)) die("cannot make an Id: neither uuidgen nor /proc/sys/kernel/random/uuid works")
+  if (ENVIRON["NEWID"] !~ re["Id"] || (ENVIRON["NEWID"] in idx)) die("cannot make an Id: neither uuidgen, /proc/sys/kernel/random/uuid nor powershell.exe works")
   fv[e, "Id"] = ENVIRON["NEWID"]
   write(e, 1)
   print fv[e, "Id"]

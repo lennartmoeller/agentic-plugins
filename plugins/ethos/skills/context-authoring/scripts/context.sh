@@ -53,7 +53,10 @@ done
 
 if [ "$CMD" = add ]; then
   BODY=$tmp/body
-  NEWID=$( (uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid 2>/dev/null || true) | tr A-F a-f)
+  # Git for Windows has neither uuidgen nor /proc/sys/kernel/random/uuid, but Windows has PowerShell.
+  # The Id comes from an empty stdin, because PowerShell would otherwise consume the body piped to this script.
+  NEWID=$( (uuidgen || cat /proc/sys/kernel/random/uuid ||
+    powershell.exe -NoProfile -NonInteractive -Command '[guid]::NewGuid().ToString()' || true) </dev/null 2>/dev/null | tr -d '\r' | tr A-F a-f)
 fi
 if [ -n "$BODY" ]; then cat > "$BODY"; fi
 
