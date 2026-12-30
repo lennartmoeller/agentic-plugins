@@ -534,30 +534,31 @@ The reasons of the entry this one replaces for `skills/` inside the plugin and a
 **Status:** active
 **Evidence:** inferred
 **Source:** planning conversation with the maintainer, 2026-11-25; Claude Code 2.1.330 and 2.1.332 and Copilot CLI 1.0.114 probed that day
-**Verification:** corroborated — for install.sh on Bash 3.2 in throwaway repositories on 2026-11-25 and for install.ps1 on Windows PowerShell 5.1 with CLI test doubles on 2026-12-10
-**Revisit when:** either tool gains a command that writes repository plugin settings completely, or a requirement table differs from the skills compatibility fields
+**Verification:** corroborated — on 2026-11-25 install.sh, pointed at a local copy of the marketplace, set up single plugins, updated them on a re-run and wrote nothing when every plugin was declined, in throwaway repositories under Bash 3.2; the published one-liner and a Copilot CLI re-run against GitHub are not observed yet
+**Revisit when:** either tool gains a command that writes a repository's plugin settings completely, a consumer can run neither install.sh nor install.ps1, or a requirement table is found to differ from the skills' compatibility fields
 **See:** distribution.md#the-setup-travels-as-three-plugins-from-a-marketplace-in-this-repository — 32e8dc09-dc9f-4edf-a9a5-2617d6f2d368 — as of 2026-11-25
 **See:** distribution.md#a-one-line-installer-sets-the-plugin-up-in-a-repository — 8834f1f7-971a-4579-9d8c-ee2e5ad99c24 — as of 2026-11-25
 **See:** distribution.md#the-installer-carries-its-own-copy-of-the-skills-combined-requirements — 40ac02ff-d60d-445e-b2b6-0d46561bed9c — as of 2026-11-25
 **See:** distribution.md#windows-has-its-own-installer-alongside-bash — f12ee980-16c6-4e57-815e-a0022ec2665d — as of 2026-12-10
 
-Both installers let the person pick Claude Code or Copilot CLI, update every plugin already set up for that tool without a question, and ask yes or no for each remaining plugin, naming it only.
-They show only the requirements of plugins already set up or chosen, and refresh the marketplace before installing or updating for Claude Code.
-Git has no separate requirement row for empty-house-refactoring because the installer already refuses to run outside a Git repository.
+`install.sh` at the repository root, run as `curl -fsSL https://raw.githubusercontent.com/lennartmoeller/agentic-plugins/main/install.sh | bash` inside a consuming repository, lets the person pick Claude Code or Copilot CLI, updates every plugin already set up for that tool without a question, and asks yes or no for each other plugin, naming it only.
+It shows one ✓/✗ row per requirement that a plugin set up or chosen needs, each row naming the plugins that need it, and leaves the list out when none does; `empty-house-refactoring`'s Git has no row, because the installer refuses to run outside a Git repository.
+Before it installs or updates for Claude Code, it refreshes its copy of the marketplace.
 
-**Reason:** The maintainer chose one run that sets up any combination, with a re-run staying the way to update everything already there.
+**Reason:** the maintainer chose one run that sets up any combination, with a re-run staying the way to update everything already there, which is confirmed.
 Naming the plugins without a description, leaving out the Git row and refreshing the marketplace were the agent's proposals, which the maintainer approved with the plan.
-A repository set up before the plugin split holds a copy of the marketplace that lists agentic alone; that installation would fail without the refresh is inferred from Claude Code's message about a stale local copy.
-The reasons for the original one-line entry point and the hand-kept requirement table are unchanged.
+The refresh is there because a repository set up before the split holds a copy of the marketplace that lists `agentic` alone, and Claude Code, when it cannot find a plugin, says the local copy may be out of date; that it would fail without the refresh is inferred from that message.
+The reasons of the entries this one replaces for a one-line installer and for a hand-kept requirement table are unchanged.
 
-**Rejected alternative:** Plugin names as arguments to the one-liner, which add arguments and one README line per plugin.
+**Rejected alternative:** plugin names as arguments to the one-liner, which add arguments and one README line per plugin.
 
-**Rejected alternative:** One plugin per run from a menu, which repeats the question about the tool for every plugin.
+**Rejected alternative:** one plugin per run from a menu, which repeats the question about the tool for every plugin.
 
-**Rejected alternative:** A description of each plugin in the question, a third copy of each description beside plugin.json and the README.
+**Rejected alternative:** a description of each plugin in the question, a third copy of each description beside `plugin.json` and the README.
 
-**Consequence:** The installer does not land in a plugin cache.
-A collaborator's fresh clone with committed Claude Code settings is asked about each plugin, since none is installed for that clone yet.
+**Consequence:** the installer no longer lands in any plugin cache.
+A collaborator's fresh clone with committed settings is asked about each plugin, since none is installed for that clone yet.
+`skill-authoring` asks that a changed `compatibility` field updates the rows of the table.
 
 ## The plugins share one version
 
@@ -606,14 +607,84 @@ The maintainer chose to keep the installer, which is confirmed, and the facts ab
 **Id:** f12ee980-16c6-4e57-815e-a0022ec2665d
 **Type:** decision
 **Status:** active
-**Evidence:** confirmed
-**Source:** conversation, 2026-12-10
-**Verification:** corroborated — on Windows PowerShell 5.1 in temporary Git repositories with no Unix tools on PATH and test doubles for both agents
-**Revisit when:** a consumer cannot run either installer or the requirement tables diverge
+**Evidence:** inferred
+**Source:** contributor's conversation of 2026-12-10, as pull request 16 records it; review of pull request 41, 2026-12-30
+**Verification:** corroborated — the entry of 2026-12-10 reports runs on Windows PowerShell 5.1 in temporary Git repositories with no Unix tools on PATH and test doubles for both tools; a run against the real Claude Code or Copilot CLI is not recorded, and the review of 2026-12-30 had no Windows machine
+**Revisit when:** a consumer can run neither installer, or the two requirement tables are found to differ
 **See:** distribution.md#the-installer-asks-about-each-plugin-and-updates-the-ones-already-set-up — b42b56b4-9067-4678-8275-2a3fe195180a — as of 2026-12-10
+**See:** distribution.md#the-installer-edits-settings-files-with-jq — 3e17918d-34e8-4674-b2ca-d2e532795c53 — as of 2026-12-30
+**See:** skills.md#every-skill-script-is-posix-sh-started-from-the-skills-base-directory — e2070f87-9e37-4962-a6de-58fd016dbc7e — as of 2026-12-30
 
-**Reason:** The Windows installer must run without Unix tools, and the Bash entry point stays available for Linux and macOS.
+`install.ps1` at the repository root sets the plugins up from Windows PowerShell 5.1: it asks the same questions as `install.sh`, shows the same requirement rows, writes the same settings and runs the same plugin commands, and needs Git but neither Bash nor `jq`.
 
-**Rejected alternative:** Replace the Bash installer with PowerShell, which would remove the existing entry point for Linux and macOS users.
+**Reason:** the entry the contributor's session wrote on 2026-12-10 gives as the reason that the Windows installer must run without Unix tools, while the Bash entry point stays for Linux and macOS.
+The maintainer merged the installer with pull request 16; whether the maintainer stated that reason is not recorded, so it is inferred.
+Why running `install.sh` in the Bash of Git for Windows, with `jq` installed, was not enough is unknown.
 
-**Consequence:** Each entry point remains self-contained, so a change to the plugin requirements must keep both tables in step.
+**Rejected alternative:** replacing the Bash installer with the PowerShell one, which would remove the entry point of Linux and macOS users, as that entry records it.
+
+**Consequence:** the installer exists twice, and only the two requirement tables have a rule that keeps them in step, the one in `skill-authoring`; the plugin names, the questions, the messages and the order of the plugin commands have none.
+The quality gate runs ShellCheck on `install.sh` and nothing on `install.ps1`.
+For the skills' scripts a PowerShell twin was rejected, and the skills keep requiring a POSIX shell, so on Windows `ethos` and `list-github-findings` still need the `sh` of Git for Windows.
+
+## install.ps1 reads and writes the settings through Windows.Data.Json
+
+**Id:** 5f7165c5-f42a-440b-8045-4741a989526d
+**Type:** workaround
+**Status:** active
+**Evidence:** inferred
+**Source:** commit of 2026-12-10; review of pull request 41, 2026-12-30
+**Verification:** uncorroborated — the review of 2026-12-30 had no Windows machine to run it on
+**Revisit when:** the installer may require PowerShell 7 or jq on Windows, or Windows PowerShell's JSON cmdlets are found to keep such a settings file intact
+**See:** distribution.md#windows-has-its-own-installer-alongside-bash — f12ee980-16c6-4e57-815e-a0022ec2665d — as of 2026-12-30
+**See:** distribution.md#the-installer-edits-settings-files-with-jq — 3e17918d-34e8-4674-b2ca-d2e532795c53 — as of 2026-12-30
+**See:** distribution.md#the-installer-restores-the-settings-text-that-claude-plugin-install-only-reorders — 320443c8-903c-4bf6-95b3-6db5c737a2aa — as of 2026-12-30
+
+`install.ps1` parses, merges and writes a repository's settings file with the Windows Runtime types of `Windows.Data.Json` and a formatter of its own, where `install.sh` uses `jq`.
+
+**Reason:** the installer's comment gives it: the JSON cmdlets of Windows PowerShell cannot round-trip arbitrary settings keys.
+Which keys failed is not recorded, and alternatives are unknown.
+
+**Consequence:** the script requires the Desktop edition, so it starts in Windows PowerShell 5.1 only; that PowerShell 7 cannot load these types is the reviewer's reading, not a recorded reason.
+The formatter writes each object's keys in ordinal order, so a settings file the installer changes comes out with its keys sorted, where `jq` keeps their order.
+The comparison that restores a file `claude plugin install` only reordered runs on that sorted form.
+
+## install.ps1 offers to add Git's sh to the user PATH for Copilot CLI
+
+**Id:** 121e2a9c-df77-4a19-8beb-e61fc92910b6
+**Type:** decision
+**Type:** workaround
+**Status:** active
+**Evidence:** inferred
+**Source:** commit of 2026-12-10; Copilot CLI's installation guide and changelog read 2026-12-30; review of pull request 41, 2026-12-30
+**Verification:** uncorroborated — the review of 2026-12-30 had no Windows machine to run it on
+**Revisit when:** Git for Windows puts sh on PATH, Copilot CLI starts a skill's script in a POSIX shell on Windows, or the PATH change is found to harm a person's environment
+**See:** distribution.md#windows-has-its-own-installer-alongside-bash — f12ee980-16c6-4e57-815e-a0022ec2665d — as of 2026-12-30
+**See:** skills.md#every-skill-script-is-posix-sh-started-from-the-skills-base-directory — e2070f87-9e37-4962-a6de-58fd016dbc7e — as of 2026-12-30
+**See:** distribution.md#copilot-cli-users-update-by-running-the-installer-again — e1630404-374f-428f-aced-aac1f9e142de — as of 2026-12-30
+
+When Copilot CLI is chosen, a plugin set up or chosen needs a POSIX shell and PowerShell finds no `sh`, `install.ps1` asks whether to append the `bin` folder of Git for Windows to the person's user `PATH`, and on a no prints the command that sets it for one session.
+
+**Reason:** the installer's comment gives it: Copilot CLI runs the skills' `sh` commands in PowerShell, which finds `sh` only on `PATH`, and Git for Windows puts only its `cmd` folder there.
+Copilot CLI's installation guide and changelog confirm that it works through PowerShell on Windows; the rest is not checked.
+The installer writes the registry value itself because, as its comment says, `[Environment]::SetEnvironmentVariable` would expand entries such as `%USERPROFILE%\...` for good, and it then announces the change so that programs started later read the new `PATH`.
+Alternatives are unknown.
+
+**Consequence:** this is the installer's only write outside the repository, made only on the person's yes; for Copilot CLI's user settings such a write was rejected.
+A collaborator who gets the plugins from committed settings on folder trust never runs the installer and is not asked, so there the skills' scripts fail until `sh` is on `PATH`.
+
+## Every text file is checked out with LF line endings
+
+**Id:** 3cef0eee-d59f-4f0c-af82-3a8d01affc29
+**Type:** workaround
+**Status:** active
+**Evidence:** inferred
+**Source:** commit of 2026-12-10; review of pull request 41, 2026-12-30
+**Verification:** uncorroborated — the review of 2026-12-30 made no Windows checkout
+**Revisit when:** a file that needs CRLF joins the repository, or a script is found to fail on a carriage return all the same
+**See:** distribution.md#windows-has-its-own-installer-alongside-bash — f12ee980-16c6-4e57-815e-a0022ec2665d — as of 2026-12-30
+
+`.gitattributes` sets `* text=auto eol=lf`, so Git writes every text file with LF in every checkout, a tool's plugin cache on Windows included.
+
+**Reason:** its comment gives it: the scripts and the hook instructions run in `sh` and `awk`, which read a carriage return as part of the line.
+Whether a failure was observed or only foreseen is not recorded, and alternatives are unknown.

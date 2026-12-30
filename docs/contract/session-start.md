@@ -46,6 +46,8 @@ The session start creates nothing in the project.
 
 The JSON object carries the rules twice, in the top-level `additionalContext` that Copilot CLI reads and in `hookSpecificOutput.additionalContext` that Claude Code reads.
 
+Each hook in `hooks.json` has two commands: `command` starts its script through `sh`, and `powershell`, which Copilot CLI runs on Windows, starts the same script through the `sh` on `PATH` or else the one in the `bin` folder of Git for Windows.
+
 Copilot CLI starts its `general-purpose` subagent without a hook, so that subagent knows the rules only through what the main agent passes on.
 
 ## Instruction files of a repository
