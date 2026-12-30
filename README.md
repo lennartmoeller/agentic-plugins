@@ -55,9 +55,6 @@ Unblock-File -LiteralPath "$HOME\Downloads\install.ps1"
 & "$HOME\Downloads\install.ps1"
 ```
 
-The installer asks for Claude Code or Copilot CLI and for each plugin, then enables the chosen plugins in that repository's settings file.
-[Distribution](./docs/contract/distribution.md) shows what it writes and how the plugins reach a session and update.
-
 ## Change it
 
 [CONTRIBUTING.md](./CONTRIBUTING.md) describes how to try, check and publish a change.
