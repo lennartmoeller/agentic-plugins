@@ -1,6 +1,6 @@
 {
   "name": "empty-house-refactoring",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Rewrites a repository from its idea in an emptied checkout.",
   "author": {
     "name": "Lennart Möller"
