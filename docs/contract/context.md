@@ -5,7 +5,7 @@ flowchart LR
     agent["Agent or subagent"]
     script["plugins/ethos/skills/context-authoring/scripts/context.sh<br/>themes, entries, show, theme, add, set, move"]
     awk["plugins/ethos/skills/context-authoring/scripts/context.awk<br/>parses, checks and renders the topic files"]
-    guard["plugins/ethos/hooks/guard.sh<br/>PreToolUse for Edit, Write, MultiEdit, NotebookEdit"]
+    guard["plugins/ethos/hooks/guard.sh<br/>PreToolUse for Edit, Write, MultiEdit, NotebookEdit, and for Copilot CLI's apply_patch, which arrives as Edit"]
     context["docs/context/*.md of the project<br/>one topic file per theme"]
     people["People"]
 
@@ -13,7 +13,7 @@ flowchart LR
     script -->|"command and topic files"| awk
     awk -->|"reads, and writes changed files"| context
     script -->|"listing, entries, new Id or one-line refusal"| agent
-    agent -->|"file tool call on a path in docs/context/"| guard
+    agent -->|"file tool call on a path in docs/context/, or a patch whose header names one"| guard
     guard -->|"refused with exit code 2, naming the script"| agent
     people -->|"read on GitHub, edit by hand"| context
 ```
