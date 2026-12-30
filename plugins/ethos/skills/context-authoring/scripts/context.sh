@@ -22,7 +22,7 @@ shift
 
 nl='
 '
-tmp=$(mktemp -d)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/context.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 ARGS='' OPTS='' BODY='' NEWID='' n=0
 while [ $# -gt 0 ]; do
