@@ -113,7 +113,7 @@ version_at_least() {
 }
 
 uuid_source() {
-  has uuidgen || [[ -r /proc/sys/kernel/random/uuid ]]
+  has uuidgen || [[ -r /proc/sys/kernel/random/uuid ]] || has powershell.exe
 }
 
 requirement() {
@@ -136,7 +136,7 @@ check_requirements() {
   requirement "a POSIX shell" "ethos list-github-findings" has sh
   requirement "Git 2.31 or later" ethos version_at_least git 2.31
   requirement "GitHub CLI 2.50 or later" "ethos list-github-findings" version_at_least gh 2.50
-  requirement "uuidgen or /proc/sys/kernel/random/uuid" ethos uuid_source
+  requirement "uuidgen, /proc/sys/kernel/random/uuid or powershell.exe" ethos uuid_source
   ((${#rows[@]})) || return 0
   echo
   echo "Requirements of the plugins:"

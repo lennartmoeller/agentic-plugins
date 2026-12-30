@@ -6,6 +6,7 @@ $ErrorActionPreference = 'Stop'
 $repository = 'lennartmoeller/agentic-plugins'
 $marketplace = 'lennartmoeller'
 $plugins = 'ethos', 'empty-house-refactoring', 'list-github-findings'
+$shellPlugins = 'ethos', 'list-github-findings'
 $labels = @{ claude = 'Claude Code'; copilot = 'Copilot CLI'; stop = 'Stop'; proceed = 'Proceed anyway'; yes = 'Yes'; no = 'No' }
 
 # The Windows PowerShell JSON cmdlets cannot round-trip arbitrary settings keys.
@@ -28,20 +29,15 @@ function Select-Option($Question, [string[]]$Options) {
 
 function Find-Tool($Name) {
     $tool = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($tool -or $Name -eq 'git') { return $tool }
-    # Git for Windows puts only its cmd folder on PATH, while Claude Code runs hooks with the sh from Git's own folders.
+    if ($tool -or $Name -ne 'sh') { return $tool }
+    # Git for Windows puts only its cmd folder on PATH, while Claude Code runs hooks with the sh from Git's bin folder.
     $git = Find-Tool git
     if (-not $git) { return }
     $ErrorActionPreference = 'Continue'
     $execPath = & $git --exec-path 2>$null
     if ($LASTEXITCODE -ne 0) { return }
-    $gitRoot = Split-Path (Split-Path (Split-Path $execPath))
-    foreach ($candidate in $Name) {
-        foreach ($folder in 'bin', 'usr\bin') {
-            $path = Join-Path $gitRoot (Join-Path $folder ([IO.Path]::ChangeExtension($candidate, 'exe')))
-            if (Test-Path -LiteralPath $path) { return Get-Command $path -CommandType Application }
-        }
-    }
+    $path = Join-Path (Split-Path (Split-Path (Split-Path $execPath))) 'bin\sh.exe'
+    if (Test-Path -LiteralPath $path) { return Get-Command $path -CommandType Application }
 }
 
 function Get-ToolVersion($Name) {
@@ -185,7 +181,7 @@ function Test-Requirements($Selected) {
     $rows = @()
     $allMet = $true
     foreach ($requirement in @(
-        @{ label = 'a POSIX shell'; plugins = 'ethos', 'list-github-findings'; tool = 'sh' }
+        @{ label = 'a POSIX shell'; plugins = $shellPlugins; tool = 'sh' }
         @{ label = 'Git 2.31 or later'; plugins = 'ethos'; tool = 'git'; minimum = '2.31' }
         @{ label = 'GitHub CLI 2.50 or later'; plugins = 'ethos', 'list-github-findings'; tool = 'gh'; minimum = '2.50' }
         @{ label = 'uuidgen, /proc/sys/kernel/random/uuid or powershell.exe'; plugins = 'ethos'; tool = 'uuidgen', 'powershell.exe' }
@@ -229,7 +225,7 @@ function Add-UserPath($Folder) {
 
 # Copilot CLI runs the skills' sh commands in PowerShell, which finds sh only on PATH, and Git for Windows puts only its cmd folder there.
 function Confirm-ShellOnPath($Selected) {
-    if ($agent -ne 'copilot' -or -not ($Selected | Where-Object { $_ -in 'ethos', 'list-github-findings' })) { return }
+    if ($agent -ne 'copilot' -or -not ($Selected | Where-Object { $_ -in $shellPlugins })) { return }
     if (Get-Command sh -CommandType Application -ErrorAction SilentlyContinue) { return }
     $sh = Find-Tool sh
     if (-not $sh) { return }

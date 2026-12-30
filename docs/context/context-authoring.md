@@ -183,3 +183,23 @@ The agent passes the heading, the field values and the body; the script makes th
 **Consequence:** nothing deletes an entry; a theme disappears when its last entry moves out, and the unused type value `undefined` left the format, both proposed by the agent and approved by the maintainer.
 Someone browsing `docs/context/` on GitHub sees the file list without summaries, and a later change to the script has no automated test.
 The script uses only what BSD awk, GNU awk, mawk and BusyBox awk share.
+
+## On Windows the Id of a new entry comes from powershell.exe
+
+**Id:** 6b240bf6-81c9-4553-9eee-83fa4cfd5168
+**Type:** workaround
+**Status:** active
+**Evidence:** inferred
+**Source:** commit of 2026-12-10; review of pull request 41, 2026-12-30
+**Verification:** corroborated — on 2026-12-30, on macOS with uuidgen taken off PATH and a stand-in for powershell.exe that reads its input, add took the stand-in's Id, lowercased and without its carriage return, and kept the body; nothing was run on Windows
+**Revisit when:** Git for Windows ships uuidgen, or one source of an Id is found that every supported system has
+**See:** context-authoring.md#scripts-read-and-write-the-context-directory — 2bb81a2b-2f49-4dd2-ba07-7a5e069d1b9c — as of 2026-12-30
+**See:** skills.md#every-skill-script-is-posix-sh-started-from-the-skills-base-directory — e2070f87-9e37-4962-a6de-58fd016dbc7e — as of 2026-12-30
+
+`context.sh` makes the Id of a new entry from `uuidgen`, else from `/proc/sys/kernel/random/uuid`, else from `powershell.exe`, and the skill's `compatibility` field and the requirement row of both installers name all three.
+
+**Reason:** the script's comment gives it: Git for Windows has neither `uuidgen` nor `/proc/sys/kernel/random/uuid`, but Windows has PowerShell.
+The sources read an empty standard input because, as the comment says, PowerShell would otherwise consume the body piped to the script.
+Alternatives are unknown.
+
+**Consequence:** on Windows every `add` starts a PowerShell process.

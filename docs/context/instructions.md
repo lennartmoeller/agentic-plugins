@@ -448,3 +448,44 @@ Naming it makes the agent aware that a repository can override that rule; it is 
 **Rejected alternative:** keeping the statement in the hook, as from 2026-11-21, where it was made so that a consuming repository could replace the feature-branch rule with its own.
 
 **Consequence:** where a repository's own rule contradicts a plugin rule that names no override, nothing in the plugin says which one wins.
+
+## Each hook carries a PowerShell command that finds sh on Windows
+
+**Id:** 792a5314-4de5-494a-881b-4a710d43f514
+**Type:** workaround
+**Status:** active
+**Evidence:** inferred
+**Source:** commits of 2026-12-10; hooks references of Copilot CLI and Claude Code and Copilot CLI's changelog read 2026-12-30; review of pull request 41, 2026-12-30
+**Verification:** uncorroborated — the references were read on 2026-12-30, but that review ran no hook on Windows
+**Revisit when:** Copilot CLI runs a hook's command in a POSIX shell on Windows or substitutes ${CLAUDE_PLUGIN_ROOT} there, or Git for Windows puts sh on PATH
+**See:** instructions.md#hook-context-is-printed-in-two-json-shapes — d40c4dc3-2b38-4f7a-81e2-e541308fe75e — as of 2026-12-30
+**See:** skills.md#every-skill-script-is-posix-sh-started-from-the-skills-base-directory — e2070f87-9e37-4962-a6de-58fd016dbc7e — as of 2026-12-30
+**See:** distribution.md#installps1-offers-to-add-gits-sh-to-the-user-path-for-copilot-cli — 121e2a9c-df77-4a19-8beb-e61fc92910b6 — as of 2026-12-30
+
+Every hook in `hooks/hooks.json` has, beside its `command`, a `powershell` command that takes `sh.exe` from `PATH` or else from the `bin` folder of Git for Windows, found through `git --exec-path`, starts the same script with it and passes on its exit code.
+
+**Reason:** Copilot CLI's hooks reference says that on Windows it runs a hook's `powershell` field and copies `command` into it only when the field is absent, and its changelog says that a plugin's hooks get `CLAUDE_PLUGIN_ROOT` as an environment variable; neither documents a substitution of `${CLAUDE_PLUGIN_ROOT}`, which PowerShell reads as a variable of its own.
+That PowerShell finds no `sh` because Git for Windows puts only its `cmd` folder on `PATH` comes from the contributor's commit and is not checked.
+Claude Code's hooks reference knows no `powershell` field and runs `command` in Git Bash on Windows.
+Alternatives are unknown.
+
+**Consequence:** the PowerShell command stands three times in `hooks.json`, once per hook, differing only in the script and its argument.
+
+## The guard also reads Windows paths and the patch headers of Copilot CLI's apply_patch
+
+**Id:** 824f1e30-a575-400b-94c1-d67675213e61
+**Type:** workaround
+**Status:** active
+**Evidence:** inferred
+**Source:** commit of 2026-12-10; Copilot CLI's hooks reference read 2026-12-30; review of pull request 41, 2026-12-30
+**Verification:** corroborated — on 2026-12-30 guard.sh, under the grep of macOS, GNU grep 3.11 and BusyBox, refused sample payloads with POSIX and Windows paths in a path field and in each of the four patch headers and let through paths outside docs/context/ and a patch that only mentions it; no payload of a real Copilot CLI or of a Windows session was seen
+**Revisit when:** Copilot CLI documents the argument of apply_patch, or an edit of docs/context/ is found to pass the guard
+**See:** instructions.md#a-hook-refuses-direct-edits-in-the-context-directory — 6bc8545b-c557-4f65-b84c-e060641936fd — as of 2026-12-30
+
+`hooks/guard.sh` refuses a tool call whose path field, or whose patch header `*** Add File:`, `*** Update File:`, `*** Delete File:` or `*** Move to:`, names a path in `docs/context/`, with `/` or a JSON-escaped backslash between the folders.
+
+**Reason:** a Windows path separates its folders with backslashes, which the JSON a hook reads escapes.
+Copilot CLI's hooks reference says that its `apply_patch` reaches a `PreToolUse` hook under the Claude tool name `Edit`, so the hook's matcher covers it already; the reference does not document the tool's argument, and that it names its files in such headers instead of a path field comes from the contributor's commit.
+Alternatives are unknown.
+
+**Consequence:** a patch that only quotes such a header line in the text it adds is refused as well.
