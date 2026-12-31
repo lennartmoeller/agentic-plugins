@@ -65,9 +65,15 @@ outstanding() {
   fi
 }
 
-# Prints each check as "<bucket> <name> <link>".
+# Prints each check as "<bucket> <name> <link>", taken from the workflow runs where the token may not read the checks, as a fine-grained one in a private repository.
 checks() {
-  gh pr checks "$1" --json bucket,name,link --jq '.[] | "\(.bucket) \(.name) \(.link)"' 2>/dev/null || true
+  gh pr checks "$1" --json bucket,name,link --jq '.[] | "\(.bucket) \(.name) \(.link)"' 2>/dev/null || {
+    commit=$(gh pr view "$1" --json headRefOid --jq .headRefOid) &&
+      gh run list --commit "$commit" --limit 100 --json workflowName,event,createdAt,status,conclusion,url --jq '
+        group_by([.workflowName, .event])[] | max_by(.createdAt)
+        | (if .status != "completed" then "pending" else {success: "pass", neutral: "skipping", skipped: "skipping"}[.conclusion] // "fail" end) as $bucket
+        | "\($bucket) \(.workflowName) \(.url)"'
+  } || die "the checks of pull request $1 cannot be read"
 }
 
 graph() {
@@ -137,7 +143,8 @@ case ${1-} in
     pull_request "$branch"
     echo "pull request: ${number:-none} $state $url"
     [ "$state" = OPEN ] || exit 0
-    echo "checks: $(checks "$number" | cut -d' ' -f1 | sort | uniq -c | awk '{printf "%s%s %s", sep, $1, $2; sep=", "} END {if (!NR) printf "none"}')"
+    results=$(checks "$number")
+    echo "checks: $(printf '%s' "$results" | cut -d' ' -f1 | sort | uniq -c | awk '{printf "%s%s %s", sep, $1, $2; sep=", "} END {if (!NR) printf "none"}')"
     echo "open Copilot threads: $(graph "$number" "$copilot_threads | length")"
     ;;
   check)
@@ -232,7 +239,8 @@ case ${1-} in
     while :; do
       pending=
       [ $(($(date +%s) - $(git log -1 --format=%ct HEAD))) -ge 60 ] || pending='the head commit is under a minute old'
-      ! checks "$number" | grep -q '^pending ' || pending='checks are running'
+      results=$(checks "$number")
+      ! printf '%s' "$results" | grep -q '^pending ' || pending='checks are running'
       [ "$(graph "$number" '[.reviewRequests.nodes[].requestedReviewer.login] | any(. == "copilot-pull-request-reviewer")')" = false ] || pending='Copilot is reviewing'
       [ -n "$pending" ] || break
       [ "$(date +%s)" -lt "$deadline" ] || {
@@ -241,7 +249,7 @@ case ${1-} in
       }
       sleep 10
     done
-    failing=$(checks "$number" | grep -e '^fail ' -e '^cancel ' || true)
+    failing=$(printf '%s' "$results" | grep -e '^fail ' -e '^cancel ' || true)
     threads=$(graph "$number" "$copilot_threads | .[] | \"thread \\(.id) \\(.path):\\(.line // \"file\")\\n\\(.comments.nodes[0].body)\\n\"")
     if [ -z "$failing$threads" ]; then
       echo clean
@@ -274,7 +282,8 @@ case ${1-} in
     title=$(gh pr view "$number" --json title --jq .title)
     error=$(title_error "$title")
     [ -z "$error" ] || die "$error: pass a rewritten title"
-    ! checks "$number" | grep -qv -e '^pass ' -e '^skipping ' || die 'a check fails or is pending: run `review merge`'
+    results=$(checks "$number")
+    ! printf '%s' "$results" | grep -qv -e '^pass ' -e '^skipping ' || die 'a check fails or is pending: run `review merge`'
     [ "$(gh pr view "$number" --json mergeable --jq .mergeable)" != CONFLICTING ] || die "pull request $number has conflicts"
     body=$(gh pr view "$number" --json body --jq .body)
     head=$(gh pr view "$number" --json headRefOid --jq .headRefOid)
