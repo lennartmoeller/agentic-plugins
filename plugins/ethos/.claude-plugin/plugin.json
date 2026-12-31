@@ -1,6 +1,6 @@
 {
   "name": "ethos",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Highly opinionated skills for coding agents.",
   "author": {
     "name": "Lennart Möller"
