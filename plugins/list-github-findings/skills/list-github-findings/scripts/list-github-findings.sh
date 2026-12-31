@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-errors=$(mktemp)
+errors=$(mktemp "${TMPDIR:-/tmp}/list-github-findings.XXXXXX")
 trap 'rm -f "$errors"' EXIT
 
 findings() {
