@@ -243,3 +243,30 @@ Once a change is done, the agent reports what changed and stops, without asking 
 
 **Consequence:** a finished change stays uncommitted in the worktree until the user asks for a stage.
 The wording is not probed yet; the entry this one replaces records how an earlier wording let a plan's git steps run unasked.
+
+## Checks the token may not read are judged by the workflow runs
+
+**Id:** 6fe9af4a-e0cd-4a43-a5c9-6a890a8be127
+**Type:** decision
+**Type:** workaround
+**Status:** active
+**Evidence:** confirmed
+**Source:** conversation and probes, 2026-12-31, with GitHub CLI and a fine-grained token on private and public repositories
+**Verification:** corroborated — the script was run against a fake GitHub with passing, failing, pending, cancelled and unreadable checks, and its reading of checks against merged pull requests of two private repositories and a public one
+**Revisit when:** GitHub lets a fine-grained token read the checks of a private repository, or a private repository gets a check from outside GitHub Actions
+**See:** ship-change.md#an-admin-merge-never-bypasses-checks — 4bdf1571-a8e4-4ceb-bdcf-3ca1c961bd1b — as of 2026-12-31
+**See:** ship-change.md#review-handles-failing-checks-and-copilots-threads-until-both-are-clean — df8aa898-66e3-4ad8-a584-223c0f1886f5 — as of 2026-12-31
+
+`review`, `merge` and `state` read the checks with `gh pr checks`, and where that fails, the newest run of each workflow for the pull request's head commit.
+When neither can be read, they stop.
+
+**Reason:** GitHub refuses a fine-grained token the checks of a private repository, and the script hid that error, so `review` printed `clean` and `merge` could land a failing change, even as an admin merge.
+The workflow runs need only a permission such a token can have.
+
+**Rejected alternative:** the workflow runs everywhere, one source instead of two, which leaves out checks from outside GitHub Actions, such as the result of code scanning in a public repository.
+
+**Rejected alternative:** stopping whenever `gh pr checks` fails, which leaves `review` and `merge` unusable in private repositories and on a pull request without any check.
+
+**Consequence:** in a private repository, a failing check from outside GitHub Actions goes unseen with such a token.
+
+**Consequence:** only the newest run of a workflow counts, because one that a later run cancelled would otherwise fail the pull request for good.

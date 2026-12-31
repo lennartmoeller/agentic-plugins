@@ -19,7 +19,7 @@ sequenceDiagram
     script->>github: the branch's open pull request, or a new one against the default branch
     loop until review prints clean
         agent->>script: review
-        script->>github: checks, a pending Copilot review request, unresolved Copilot threads
+        script->>github: checks, or the head commit's workflow runs where the token may not read them, a pending Copilot review request, unresolved Copilot threads
         script-->>agent: pending with exit 8, clean, or each failing check and Copilot thread
         agent->>script: commit with the fixes, then resolve with a reason and a reply per thread
         script->>github: reply to the thread and resolve it
